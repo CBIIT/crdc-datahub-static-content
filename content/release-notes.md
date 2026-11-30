@@ -1,5 +1,9 @@
 # Release Notes
 
+## 3.7.2 (Released TBD)
+
+- Added a new feature XYZ
+
 ## 3.7.1 (Released 11/16/2026)
 
 #### Data Submission

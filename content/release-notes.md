@@ -1,9 +1,5 @@
 # Release Notes
 
-## 3.8.0 (Released Some Day)
-
-- Some cool features have been added to enhance user experience.
-
 ## 3.7.1 (Released 11/16/2026)
 
 #### Data Submission

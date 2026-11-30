@@ -1,11 +1,5 @@
 # Release Notes
 
-## 3.8.0 (Released Some Day)
-
-#### Example Content
-
-Hi!
-
 ## 3.7.1 (Released 11/16/2026)
 
 #### Data Submission

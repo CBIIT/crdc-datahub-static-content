@@ -18,6 +18,15 @@ A repository to hold static content for the CRDC Submission Portal (CRDC-DH) pro
   as Markdown by the application's Release Notes page.
 - Place future content in separately named files or directories under `content/`.
 
+## Temporary configuration
+
+- [Netrias URL](./config/netrias-url.txt): the HTTPS destination for both
+  Pre-Submission Check buttons. Keep this file to a single URL.
+- Each application tier reads `config/netrias-url.txt` from its corresponding
+  branch when NETRIAS is enabled and retains the URL until the app is reloaded.
+- Publish this file before deploying the app changes. The buttons remain disabled
+  while loading or if the URL cannot be loaded or does not use HTTPS.
+
 ## Environments
 
 Each application tier reads the same file path from its corresponding GitHub

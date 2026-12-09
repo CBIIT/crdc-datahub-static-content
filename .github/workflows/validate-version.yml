@@ -1,0 +1,45 @@
+name: Validate Version File
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "config/version.json"
+      - ".github/workflows/validate-version.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate config/version.json
+        run: |
+          if [ ! -f config/version.json ]; then
+            echo "::error file=config/version.json::config/version.json is missing."
+            exit 1
+          fi
+
+          if ! jq -e . config/version.json > /dev/null; then
+            echo "::error file=config/version.json::config/version.json is not valid JSON."
+            exit 1
+          fi
+
+          # Must be an object with exactly one key, "version", holding a string.
+          if ! jq -e 'type == "object" and keys == ["version"] and (.version | type == "string")' config/version.json > /dev/null; then
+            echo "::error file=config/version.json::config/version.json must be an object with a single string property: {\"version\": \"X.X.X\"}."
+            exit 1
+          fi
+
+          # The application displays the version as-is and does not validate its format, so this
+          # is the only place the format is enforced. \A and \z anchor the whole string (no trailing newline).
+          if ! jq -e '.version | test("\\A[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}\\z")' config/version.json > /dev/null; then
+            echo "::error file=config/version.json::The version must be in the format X.X.X, where each part is 1-4 digits (e.g. 3.7.2)."
+            exit 1
+          fi
+
+          echo "config/version.json is valid: $(jq -r .version config/version.json)"

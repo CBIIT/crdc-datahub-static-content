@@ -1,6 +1,6 @@
 # Release Notes
 
-## 3.7.2 (Released 12/14/2026)
+## 3.7.2 (Released 12/18/2026)
 
 #### Data Submission
 

@@ -1,0 +1,58 @@
+name: Validate Netrias URL
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "config/netrias-url.txt"
+      - ".github/workflows/validate-netrias-url.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-netrias-url:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate config/netrias-url.txt
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+
+          const file = "config/netrias-url.txt";
+          const fail = (message) => {
+            console.log(`::error file=${file}::${message}`);
+            process.exit(1);
+          };
+
+          if (!fs.existsSync(file)) {
+            fail(`${file} is missing.`);
+          }
+
+          // A single trailing newline is allowed, any other whitespace is not.
+          const value = fs.readFileSync(file, "utf8").replace(/\n$/, "");
+
+          if (!value) {
+            fail(`${file} is empty.`);
+          }
+
+          if (/\s/.test(value)) {
+            fail(`${file} must contain a single URL on one line, with no spaces or surrounding whitespace.`);
+          }
+
+          // new URL() is lenient (e.g. "HTTPS:host" or "https:///host"), so the literal prefix is checked first.
+          if (!/^https:\/\/[^/\\?#]/.test(value)) {
+            fail(`${file} must be an HTTPS URL starting with a lowercase "https://" followed by a host.`);
+          }
+
+          try {
+            new URL(value);
+          } catch {
+            fail(`${file} is not a valid URL.`);
+          }
+
+          console.log(`${file} is valid: ${value}`);
+          EOF
